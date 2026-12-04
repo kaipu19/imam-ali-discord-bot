@@ -3,7 +3,7 @@ name: Post Imam Ali (as) Quotes (6x Daily)
 on:
   schedule:
     # Posts 6 times a day (every 4 hours: 05:30, 09:30, 13:30, 17:30, 21:30, 01:30 IST)
-    - cron: "* * * * *"
+    - cron: "*/6 * * * *"
   workflow_dispatch:
 
 permissions:
