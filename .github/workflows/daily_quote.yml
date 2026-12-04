@@ -1,0 +1,39 @@
+name: Post Imam Ali (as) Quotes (6x Daily)
+
+on:
+  schedule:
+    # Posts 6 times a day (every 4 hours: 05:30, 09:30, 13:30, 17:30, 21:30, 01:30 IST)
+    - cron: "* * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  post-quote:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Run quote script
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: python post_quote.py
+
+      - name: Commit updated quote history
+        run: |
+          git config --local user.email "github-actions[bot]@://github.com"
+          git config --local user.name "github-actions[bot]"
+          git add posted_quotes.json
+          git diff --quiet && git diff --staged --quiet || git commit -m "chore: update posted quote IDs"
+          git push
