@@ -66,8 +66,7 @@ def post_to_discord(quote):
     if len(description) > 4000:
         description = description[:3997] + "..."
 
-    payload = {
-        "username": "Sayyidina Imam Ali",
+    payload = {        
         "embeds": [
             {
                 "title": f"{chapter} (#{quote_id})",
