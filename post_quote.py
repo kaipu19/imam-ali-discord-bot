@@ -1,11 +1,10 @@
 import json
 import os
 import random
-import time
 import requests
 
 WEBHOOK_URL = os.environ["DISCORD_WEBHOOK_URL"]
-API_BASE = "https://thaqalayn-api.net"
+API_BASE = "https://www.thaqalayn-api.net/api/v2"
 HISTORY_FILE = "posted_quotes.json"
 
 
@@ -36,7 +35,7 @@ def get_nahjul_balagha_id():
     raise ValueError(f"Nahjul Balagha not found in allbooks: {[b.get('bookId') for b in books]}")
 
 
-def get_unposted_quotes(posted_ids, count=3):
+def get_unposted_quote(posted_ids):
     book_id = get_nahjul_balagha_id()
     response = requests.get(f"{API_BASE}/{book_id}", timeout=15)
     response.raise_for_status()
@@ -47,11 +46,11 @@ def get_unposted_quotes(posted_ids, count=3):
         if str(h.get("id")) not in posted_ids and h.get("englishText")
     ]
 
-    if len(available) < count:
+    if not available:
         posted_ids.clear()
         available = [h for h in hadiths if h.get("englishText")]
 
-    return random.sample(available, min(count, len(available)))
+    return random.choice(available)
 
 
 def post_to_discord(quote):
@@ -67,7 +66,8 @@ def post_to_discord(quote):
     if len(description) > 4000:
         description = description[:3997] + "..."
 
-    payload = {        
+    payload = {
+        "username": "Imam Ali (as) Quotes",
         "embeds": [
             {
                 "title": f"{chapter} (#{quote_id})",
@@ -86,15 +86,12 @@ def post_to_discord(quote):
 
 def main():
     posted_ids = load_posted_ids()
-    quotes = get_unposted_quotes(posted_ids, count=3)
+    quote = get_unposted_quote(posted_ids)
+    post_to_discord(quote)
 
-    for quote in quotes:
-        post_to_discord(quote)
-        posted_ids.add(str(quote.get("id")))
-        print(f"Posted quote ID #{quote.get('id')} successfully.")
-        time.sleep(1)
-
+    posted_ids.add(str(quote.get("id")))
     save_posted_ids(posted_ids)
+    print(f"Posted quote ID #{quote.get('id')} successfully.")
 
 
 if __name__ == "__main__":
